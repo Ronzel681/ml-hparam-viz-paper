@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.pytest_cache/
+
+# macOS
+.DS_Store
+
+# 论文构建中间产物（由 paper/build.py 自动重新生成）
+# 从 out/ 复制的图片副本
+paper/figs/
+# 上标数字 → LaTeX 的中间 markdown
+paper/paper.tex.md
+# 上标数字 → HTML 的中间 markdown
+paper/paper.docx.md
+
+# LaTeX 编译残留
+*.aux
+*.log
+*.out
+*.toc
+*.bbl
+*.blg
+*.synctex.gz
+
+# 临时抓包文件
+*.pcapng
+*.pcap

@@ -1,0 +1,36 @@
+{
+  "generated_at": "2026-11-18 11:20:19",
+  "n_runs": 60,
+  "n_curve_rows": 2323,
+  "sweep_seed": 42,
+  "dataset_params": {
+    "n_samples": 4000,
+    "n_features": 20,
+    "n_informative": 12,
+    "n_classes": 3,
+    "class_sep": 0.8,
+    "flip_y": 0.02,
+    "noise_features": 0.15,
+    "seed": 0
+  },
+  "dataset_note": "本机自产合成数据，非任何公开数据集子集，非真实业务数据",
+  "code_sha256": {
+    "gen_sweep.py": "8e4005f508460b03dd4d2cbb9f264c04d95cf9e0ae33ce848c8219cf7672ade7",
+    "mlp.py": "a8875a33d6084e37031e4e2ad4381fd7d0cd7fe861c09f496e071964019c8c00"
+  },
+  "env": {
+    "python": "3.12.14",
+    "numpy": "2.5.3",
+    "pandas": "3.0.5"
+  },
+  "files": {
+    "runs.csv": {
+      "sha256": "9fb7cdc5894258012b425cbc719f7da5b651379fb368cdc3b849321199c25ea7",
+      "rows": 60
+    },
+    "curves.csv": {
+      "sha256": "c8a152e91c725f8bde319b99bae9fd83db485bb9b50ece8cb4fc48f999656e12",
+      "rows": 2323
+    }
+  }
+}

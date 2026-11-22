@@ -1,0 +1,71 @@
+%% 论文 LaTeX 模板：IEEEtran 类 + ctex 中文支持，单栏、1.5 倍行距、A4。
+%% 由 pandoc --template 调用；正文由 pandoc 注入正文占位符处。
+\documentclass[conference,12pt]{IEEEtran}
+
+\usepackage[UTF8]{ctex}
+
+% 把 ≤ ≥ 与几何图形符号归入 CJK 字符类，交由中文字体渲染——
+% 拉丁现代字体与 lmmono 均缺这些字形。
+% （上标数字不走这条路：build.py 会先转成 \textsuperscript。）
+\xeCJKDeclareCharClass{CJK}{"2264 -> "2265}
+\xeCJKDeclareCharClass{CJK}{"2460 -> "2473}
+\xeCJKDeclareCharClass{CJK}{"25A0 -> "25FF}
+\xeCJKDeclareCharClass{CJK}{"2713 -> "2718}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{calc}
+\usepackage{amsmath}
+\usepackage{cite}
+\usepackage{setspace}
+\usepackage{float}
+\usepackage[hidelinks]{hyperref}
+\usepackage{framed}
+\usepackage{xcolor}
+\usepackage[normalem]{ulem}
+\usepackage{seqsplit}
+\usepackage{ragged2e}
+
+% ---- 代码块 ----
+\definecolor{shadecolor}{rgb}{0.97,0.97,0.97}
+\newenvironment{Shaded}
+  {\def\FrameCommand{\color{shadecolor}\vrule width 3pt}%
+   \MakeFramed{\advance\hsize-\width\FrameRestore}}
+  {\endMakeFramed}
+
+% ---- 排版参数 ----
+\setstretch{1.5}                     % 1.5 倍行距（课程要求）
+\renewcommand{\thesection}{\arabic{section}}
+\renewcommand{\thesubsection}{\arabic{subsection}}
+\renewcommand{\thetable}{\arabic{table}}
+\renewcommand{\thefigure}{\arabic{figure}}
+\setlength{\LTpre}{0.6\baselineskip}
+\setlength{\LTpost}{0.8\baselineskip}
+\setlength{\LTleft}{0pt}
+\setlength{\LTright}{0pt}
+\renewcommand{\arraystretch}{1.15}
+\setlength{\parindent}{2em}          % 首行缩进 2 字符
+
+% ---- pandoc 需要的兼容宏 ----
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\providecommand{\passthrough}[1]{#1}
+\providecommand{\pandocbounded}[1]{#1}
+\providecommand{\real}[1]{#1}
+\providecommand{\euro}{\texteuro}
+
+\begin{document}
+% IEEEtran 类会把纸张尺寸锁成 US Letter，geometry 的 a4paper 对 PDF 输出无效；
+% 这里用 special 强制输出为 A4（几何与页边距仍由 geometry 提供）。
+\special{papersize=210mm,297mm}
+\onecolumn
+
+\title{$title$}
+\author{$author$\\ $date$}
+\maketitle
+
+$body$
+
+\end{document}
