@@ -8,7 +8,7 @@
     ① 总览：平行坐标图（超参空间 → 结果），点击某条折线选中该 run
     ② 详情：该 run 的训练/验证曲线 + 指标卡 + 逐 epoch 表
     ③ 智能体：一键触发 LLM 诊断，展示结构化诊断（类型/置信度/证据/建议）
-    ④ 对照：智能体结论 vs 规则基线 vs 真实标签（评估面板）
+    ④ 对照：智能体结论 vs 规则基线 vs 参考标签（评估面板）
 
 交互设计原则（对应课程「AI 辅助的数据大屏」课件）：
     · 结论必须附带来源与依据（evidence 逐条可核对到具体 epoch）
@@ -56,7 +56,7 @@ ORDER = ["healthy", "overfit", "underfit", "plateau", "diverging"]
 
 # 状态栏配色
 STATE_COLORS = {
-    "matched": "#16A34A",      # 智能体与真实标签一致
+    "matched": "#16A34A",      # 智能体与参考标签一致
     "mismatch": "#DC2626",     # 不一致
     "unknown": "#9CA3AF",
 }
@@ -152,7 +152,7 @@ def build_parallel_figure(runs: pd.DataFrame, selected: str | None = None) -> go
                             symbol=SYMBOLS[mode]),
                 opacity=1.0 if is_sel else (0.35 if mode == "healthy" else 0.72),
                 customdata=[[row["run_id"], FAULT_CN.get(mode, mode)]] * len(cols),
-                hovertemplate=("<b>%{customdata[0]}</b><br>真实标签：%{customdata[1]}"
+                hovertemplate=("<b>%{customdata[0]}</b><br>参考标签：%{customdata[1]}"
                                "<br>维度值：%{y:.3f}<extra></extra>"),
             ))
 
@@ -223,15 +223,20 @@ def build_curve_figure(curve: pd.DataFrame, rid: str, fault: str) -> go.Figure:
                 showarrow=False, font=dict(size=11, color="#52525B", family=FONT))
 
     fig.update_layout(
+        # 标题必须显式给 y/yanchor：留 auto 时 plotly 会把它顶到 SVG 上沿之外，
+        # 中文标题的上半截会被裁掉（实测截图可见）。同时把上边距加大到 78，
+        # 让标题、图例、泛化差距标注三者在顶部各占一行而不互相挤压。
         title=dict(text=f"{rid} 的收敛轨迹（{FAULT_CN.get(fault, fault)}）",
-                   font=dict(size=14, family=FONT), x=0.01, xanchor="left"),
+                   font=dict(size=14, family=FONT), x=0.01, xanchor="left",
+                   y=0.95, yanchor="top"),
         xaxis=dict(title="训练轮次 epoch（轮）", gridcolor="#F0F0F2", zeroline=False),
         yaxis=dict(title="损失（nats）", gridcolor="#F0F0F2", zeroline=False,
                    type="log" if (len(finite) and finite["train_loss"].max() > 100) else "linear"),
-        margin=dict(l=60, r=30, t=60, b=50), height=360,
+        margin=dict(l=60, r=30, t=78, b=50), height=380,
         font=dict(family=FONT, size=12),
         paper_bgcolor="#FFFFFF", plot_bgcolor="#FCFCFD",
-        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
+        # 图例靠左：右上角已被「末轮泛化差距」标注占用，两者不能重叠
+        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0),
         hovermode="x unified",
     )
     return fig
@@ -283,27 +288,37 @@ FAULT_Badge = html.Div
 
 
 def badge(mode: str, text: str | None = None) -> html.Div:
-    return html.Div([
+    children = [
         html.Span(FAULT_CN.get(mode, mode), style={
             "backgroundColor": PALETTE.get(mode, "#64748B"), "color": "white",
             "padding": "2px 9px", "borderRadius": "11px",
             "fontSize": "12px", "fontWeight": "600", "display": "inline-block"}),
-        html.Span(f"  {text}", style={"fontSize": "12px", "color": "#64748B"}),
-    ])
+    ]
+    # text 为 None 时不要渲染出字面量 "None"
+    if text:
+        children.append(html.Span(f"  {text}", style={
+            "fontSize": "12px", "color": "#64748B"}))
+    return html.Div(children)
 
 
 # ----------------------------------------------------------------------
 # 应用
 # ----------------------------------------------------------------------
 def create_app() -> Dash:
-    app = Dash(__name__, title="训练监控与智能诊断系统")
+    app = Dash(__name__, title="多维超参数可视化与辅助诊断系统")
+    # ⚠️ CSS 变量早先只定义、从未注入：Dash 4.x 没有 html.Style，
+    #    又没有 assets/ 目录，于是整个界面一直是浏览器的默认无样式外观
+    #    （指标卡竖排、卡片无边框、图例压住曲线）。这里用 index_string
+    #    把样式表注入 <head>，保持 CSS 仍是单一事实源。
+    app.index_string = app.index_string.replace(
+        "</head>", f"<style>\n{CSS}\n</style>\n</head>")
     app.layout = html.Div([
         dcc.Store(id="diag-store", data={}),
         dcc.Store(id="selected-run", data=None),
 
         html.Div([
             html.Div([
-                html.H1("大模型训练过程的多维超参监控与智能诊断系统"),
+                html.H1("面向神经网络训练实验的多维超参数可视化与辅助诊断系统"),
                 html.Div("《数据可视化与智能交互》期末论文 · 交互式系统",
                          className="subtitle"),
             ], className="title-bar"),
@@ -312,7 +327,7 @@ def create_app() -> Dash:
         # ---- ① 总览：平行坐标 ----
         html.Div([
             html.H2("① 总览 · 超参空间到结果的映射"),
-            html.Div("每条折线是一次实验。按故障类型着色并用标记形状冗余区分；"
+            html.Div("每条折线是一次实验。按训练状态着色并用标记形状冗余区分；"
                      "坐标轴已归一化（范围标注在轴标签下方），仅用于横向对齐比较。"
                      "点击任意折线选中该实验。", className="desc"),
             dcc.Graph(id="parallel-fig", config={"displaylogo": False}),
@@ -327,10 +342,10 @@ def create_app() -> Dash:
         # ---- 筛选 + ② 详情 ----
         html.Div([
             html.H2("② 实验详情"),
-            html.Div("选择左侧折线，或用下方筛选器按故障类型与发散状态筛选。",
+            html.Div("选择左侧折线，或用下方筛选器按训练状态与发散状态筛选。",
                      className="desc"),
             html.Div([
-                html.Label("故障类型", style={"fontSize": "12px", "color": "#64748B",
+                html.Label("训练状态", style={"fontSize": "12px", "color": "#64748B",
                                               "marginRight": "6px"}),
                 dcc.Dropdown(
                     id="filter-fault",
@@ -395,8 +410,8 @@ def create_app() -> Dash:
 
         # ---- ④ 评估 ----
         html.Div([
-            html.H2("④ 诊断对照 · 智能体 vs 规则基线 vs 真实标签"),
-            html.Div("真实标签由训练结束后的实测指标客观判定（见 README「关键设计决策」）。"
+            html.H2("④ 诊断对照 · 智能体 vs 规则基线 vs 参考标签"),
+            html.Div("参考标签由训练结束后的实测指标按预定义判据生成（见 README「关键设计决策」）。"
                      "此面板用于展示两类诊断器在同一批实验上的表现差异。", className="desc"),
             html.Div(id="eval-panel"),
         ], className="card"),
@@ -421,15 +436,17 @@ def create_app() -> Dash:
             if cd:
                 rid = cd[0][0] if isinstance(cd[0], (list, tuple)) else cd[0]
 
-        if rid is None:
-            # 无选中时，按筛选条件取第一条
-            sub = STORE.runs
-            if faults:
-                sub = sub[sub["fault_mode"].isin(faults)]
-            if div_only:
-                sub = sub[sub["fault_mode"] == "diverging"]
-            if len(sub):
-                rid = sub.iloc[0]["run_id"]
+        # 筛选条件先收敛出候选集：原先只在 rid is None 时才用筛选结果，
+        # 导致「已选中某实验后筛选器完全失效」——界面文案承诺的筛选功能
+        # 实际不可用。改为：当前选中若不在候选集内，则改取候选集第一条。
+        sub = STORE.runs
+        if faults:
+            sub = sub[sub["fault_mode"].isin(faults)]
+        if div_only:
+            sub = sub[sub["fault_mode"] == "diverging"]
+
+        if rid is None or rid not in set(sub["run_id"]):
+            rid = sub.iloc[0]["run_id"] if len(sub) else None
 
         if rid is None:
             return (None, html.Div("没有匹配的实验。", className="small"),
@@ -449,7 +466,7 @@ def create_app() -> Dash:
             html.Div([
                 html.Div([html.Div("实验编号", className="k"),
                           html.Div(rid, className="v")], className="kpi"),
-                html.Div([html.Div("真实标签（实测判定）", className="k"),
+                html.Div([html.Div("参考标签（规则判定）", className="k"),
                           html.Div(badge(row.get("fault_mode", "")))], className="kpi"),
                 html.Div([html.Div("学习率", className="k"),
                           html.Div(f"{row.get('lr', 0):.4g}", className="v")], className="kpi"),
@@ -520,10 +537,15 @@ def create_app() -> Dash:
         agree = res["diagnosis"] == truth
         rule = res.get("rule_baseline", "—")
 
+        # 回退时结论来自规则基线而非模型：不能继续标成「AI 判断」。
+        # 规则基线的 confidence 是手写常数（0.75～0.95），不是模型自报概率，一并说明。
+        is_llm = res.get("source") == "llm"
+        head_label = (f"AI 判断（置信度 {res['confidence']:.2f}）" if is_llm
+                      else "规则基线（回退；置信度为规则预设常数，非模型自报）")
         head = html.Div([
-            badge(res["diagnosis"], f"AI 判断（置信度 {res['confidence']:.2f}）"),
+            badge(res["diagnosis"], head_label),
             html.Span("　"),
-            badge(truth, "真实标签（实测判定）"),
+            badge(truth, "参考标签（规则判定）"),
             html.Span("　"),
             html.Span([
                 html.Span("规则基线：", style={"color": "#64748B"}),
@@ -531,7 +553,7 @@ def create_app() -> Dash:
                                                              "fontWeight": "600"}),
             ], style={"fontSize": "12.5px"}),
             html.Span("　"),
-            html.Span("✓ 与真实标签一致" if agree else "✗ 与真实标签不一致",
+            html.Span("✓ 与参考标签一致" if agree else "✗ 与参考标签不一致",
                       style={"color": STATE_COLORS["matched"] if agree else STATE_COLORS["mismatch"],
                              "fontWeight": "600", "fontSize": "12.5px"}),
         ], style={"marginBottom": "10px"})
@@ -600,18 +622,18 @@ def create_app() -> Dash:
         total = len(store)
         acc = matched / total if total else 0
         return html.Div([
-            html.Div(f"已诊断 {total} 次实验，智能体与真实标签一致 "
+            html.Div(f"已诊断 {total} 次实验，智能体与参考标签一致 "
                      f"{matched}/{total}（{acc:.0%}）",
                      style={"fontSize": "13px", "marginBottom": "8px"}),
             html.Table([
                 html.Thead(html.Tr([
-                    html.Th("实验编号"), html.Th("真实标签"),
+                    html.Th("实验编号"), html.Th("参考标签"),
                     html.Th("智能体判断"), html.Th("规则基线"),
                     html.Th("置信度"), html.Th("一致"),
                 ])),
                 html.Tbody(rows),
             ], className="cmp", style={"width": "100%", "borderCollapse": "collapse"}),
-            html.Div("说明：真实标签由训练结束后的实测指标客观判定，"
+            html.Div("说明：参考标签由训练结束后的实测指标按预定义判据生成，"
                      "并非人工标注；智能体与规则基线在同一批实验上对比。",
                      className="small", style={"marginTop": "8px"}),
         ])

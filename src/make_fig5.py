@@ -10,30 +10,19 @@
   * 两条硬约束（只建议不执行 / 失败自动回退）用高对比色单独标注
 """
 from pathlib import Path
+import sys
 
 import matplotlib
 matplotlib.use("Agg")
-import matplotlib.font_manager as fm
 import matplotlib.pyplot as plt
 from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
 
-OUT = Path(__file__).resolve().parents[1] / "out" / "fig5_agent_workflow.png"
-DPI = 300
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from viz_style import DPI, use_course_style  # noqa: E402
 
-# ---------------- 中文字体 ----------------
-_CJK = ["PingFang SC", "Hiragino Sans GB", "Heiti TC", "STHeiti",
-        "Songti SC", "Arial Unicode MS"]
-_avail = {f.name for f in fm.fontManager.ttflist}
-CJK = next((f for f in _CJK if f in _avail), None)
-if CJK is None:
-    raise RuntimeError("未找到中文字体")
-plt.rcParams.update({
-    "font.sans-serif": [CJK, "DejaVu Sans"],
-    "font.family": "sans-serif",
-    "axes.unicode_minus": False,
-    "figure.dpi": DPI,
-    "savefig.dpi": DPI,
-})
+OUT = Path(__file__).resolve().parents[1] / "out" / "fig5_agent_workflow.png"
+
+use_course_style()
 
 INK = "#1A1A1A"
 SUB = "#52525B"
@@ -60,7 +49,7 @@ STEPS = [
      "原因候选",
      "标签集合封闭\n不断言因果"),
     ("4", "结论回写与规则印证",
-     "解析失败或标签非法时回退规则基线\n智能体 / 规则 / 真值 三方并置",
+     "解析失败或标签非法时回退规则基线\n智能体 / 规则 / 参考标签 三方并置",
      "人工核验",
      "自由文本不得\n进入结论区"),
     ("5", "人工确认后行动",
@@ -83,7 +72,12 @@ def main():
     fig, ax = plt.subplots(figsize=(7.4, 9.8))
     ax.set_xlim(0, 100)
     ax.set_ylim(0, 100)
-    ax.axis("off")
+    # 不能用 ax.axis("off")：它会连画布底色一起关掉，课程 ggplot 的灰底就没了。
+    # 改为只隐藏刻度与边框，保留 axes patch 的灰底，与图 1~图 4 统一。
+    ax.set_xticks([])
+    ax.set_yticks([])
+    for s in ax.spines.values():
+        s.set_visible(False)
 
     # 标题
     ax.text(4, 98.2, "大语言模型诊断智能体的五步工作流",
@@ -161,15 +155,17 @@ def main():
             va="center", fontweight="bold", linespacing=1.5)
 
     # 底部：两条硬约束（整行堆叠，不重叠）
+    # 宽度取到 x=95：第二条约束的文字在 7.9pt 下会溢出右边框，
+    # 加宽框 + 字号降到 7.6pt 后留出余量。
     for i, (label, txt) in enumerate(HARD):
         y = 10.0 - i * 6.4
         ax.add_patch(FancyBboxPatch(
-            (box_x, y), note_x + note_w - box_x, 5.4,
+            (box_x, y), 95.0 - box_x, 5.4,
             boxstyle="round,pad=0,rounding_size=1.1",
             linewidth=1.3, edgecolor=HARD_EDGE, facecolor=HARD_FILL, zorder=2))
         ax.text(box_x + 2.0, y + 3.6, label, fontsize=9.0, color=HARD_EDGE,
                 fontweight="bold", ha="left", va="center", zorder=3)
-        ax.text(box_x + 2.0, y + 1.5, txt, fontsize=7.9, color="#7A2E28",
+        ax.text(box_x + 2.0, y + 1.5, txt, fontsize=7.6, color="#7A2E28",
                 ha="left", va="center", zorder=3)
 
     fig.subplots_adjust(left=0.004, right=0.996, top=0.996, bottom=0.004)

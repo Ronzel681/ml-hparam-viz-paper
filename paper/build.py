@@ -136,8 +136,10 @@ def postprocess_tex(tex: Path) -> None:
     # (a) 章节标题改为无编号星号版：本文字幕里已写死「2 引言与背景」这类编号，
     #     若再让 LaTeX 自动编号会变成「2 2 引言与背景」。
     #     必须覆盖 subsection / subsubsection——漏掉后者会让 IEEEtran 编出「4)」。
+    #     ⚠️ 替换串必须带回反斜杠：早先写成 m.group(1) + "*{"，会把 \section 变成
+    #        字面文本「section*1 摘要」，全部 73 个标题都失去标题格式。
     s = re.sub(r"\\((?:sub)*section)\{",
-               lambda m: m.group(1) + "*{", s)
+               lambda m: "\\" + m.group(1) + "*{", s)
 
     # (b) 表格列宽自适应：pandoc 生成的 l/l/l 在长中文单元格里会溢出页面，
     #     改为按各列实际内容长度分配的 p{} 宽度。
@@ -215,12 +217,14 @@ def fix_longtable_widths(s: str) -> str:
 
         # 过长的等宽串（如 64 位 SHA-256）改为 \seqsplit，允许在任意字符处换行，
         # 否则会撑破 p{} 列宽。\nolinkurl 不行——它只在 \UrlBreaks 指定的字符处断行。
+        # 阈值取 22：列宽按内容比例分配后，23 个字符以上的等宽串在 10pt 下
+        # 已超出常见的 4.5cm 列宽（例如 analyze_disagreement.py）。
         has_long_token = False
 
         def _url(m: re.Match) -> str:
             nonlocal has_long_token
             tok = m.group(1)
-            if len(tok) > 30:
+            if len(tok) > 22:
                 has_long_token = True
                 return ("{\\footnotesize\\texttt{\\seqsplit{" + tok + "}}}")
             return m.group(0)

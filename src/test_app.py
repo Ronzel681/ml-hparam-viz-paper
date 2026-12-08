@@ -89,7 +89,7 @@ def test_index():
     print("\n[1] 页面可达")
     html = get("/")
     check("首页返回 HTML", "<html" in html.lower() or "<!doctype" in html.lower())
-    check("页面包含应用标题", "训练" in html)
+    check("页面包含应用标题", "超参数可视化" in html)
 
 
 def test_parallel_callback(app):
@@ -210,7 +210,7 @@ def test_eval_callback(app, rid: str):
         isinstance(resp, dict) and "eval-panel" in resp) else resp
     panel = json.dumps(panel_obj, ensure_ascii=False)
     check("评估面板返回内容", len(panel) > 50)
-    check("包含对照表头", "真实标签" in panel and "智能体判断" in panel)
+    check("包含对照表头", "参考标签" in panel and "智能体判断" in panel)
 
 
 def main():
