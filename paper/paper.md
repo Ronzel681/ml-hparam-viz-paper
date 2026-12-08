@@ -790,7 +790,7 @@ v1 还有 2 组样本被误判为「发散」（`run-047`、`run-053`）。这�
 
 [5] MORITZ P, NISHIHARA R, WANG S, et al. Ray: A distributed framework for emerging AI applications[C]//13th USENIX Symposium on Operating Systems Design and Implementation. Berkeley: USENIX Association, 2018: 561-577.
 
-[6] ZAHARIA M. MLflow: A platform for managing the machine learning lifecycle[EB/OL]. (2018-06-05). https://www.databricks.com/blog/2018/06/05/introducing-mlflow-an-open-source-machine-learning-platform.html.
+[6] ZAHARIA M, SIMEONE C. Introducing MLflow: An open source machine learning platform[EB/OL]. (2018-06-05). https://www.databricks.com/blog/2018/06/05/introducing-mlflow-an-open-source-machine-learning-platform.html.
 
 [7] QI J, HUANG S, LUAN Z, et al. LogGPT: Exploring ChatGPT for log-based anomaly detection[C]//2023 IEEE International Conference on High Performance Computing & Communications, Data Science & Systems, Smart City & Dependability in Sensor, Cloud & Big Data Systems & Application. Piscataway: IEEE, 2023: 273-280.
 
@@ -802,13 +802,13 @@ v1 还有 2 组样本被误判为「发散」（`run-047`、`run-053`）。这�
 
 [11] MUNZNER T. Visualization analysis and design[M]. Boca Raton: CRC Press, 2014.
 
-[12] WARE C. Information visualization: Perception for design[M]. 3rd ed. Amsterdam: Morgan Kaufmann, 2009.
+[12] WARE C. Information visualization: Perception for design[M]. 3rd ed. Boston: Morgan Kaufmann, 2012.
 
 [13] FEURER M, HUTTER F. Hyperparameter optimization[M]//Automated Machine Learning: Methods, Systems, Challenges. Cham: Springer, 2019: 3-33.
 
 [14] PRECHELT L. Early stopping — but when?[M]//Neural Networks: Tricks of the Trade. Lecture Notes in Computer Science, vol. 1524. Berlin: Springer, 1998: 55-69.
 
-[15] CARUANA R, LAWRENCE S, GILES C L. Overfitting in neural nets: Backpropagation, conjugate gradient, and early stopping[C]//Advances in Neural Information Processing Systems 13. Cambridge: MIT Press, 2000.
+[15] CARUANA R, LAWRENCE S, GILES C L. Overfitting in neural nets: Backpropagation, conjugate gradient, and early stopping[C]//Advances in Neural Information Processing Systems 13. Cambridge: MIT Press, 2000: 381-387.
 
 [16] CHALAPATHY R, CHAWLA S. Deep learning for anomaly detection: A survey[J]. arXiv preprint arXiv:1901.03407, 2019.
 
@@ -822,11 +822,11 @@ v1 还有 2 组样本被误判为「发散」（`run-047`、`run-053`）。这�
 
 [21] YAO S, ZHAO J, YU D, et al. ReAct: Synergizing reasoning and acting in language models[C]//International Conference on Learning Representations. Kigali: ICLR, 2023.
 
-[22] JI Z, LEE N, FRIESKE R, et al. Survey of hallucination in natural language generation[J]. ACM Transactions of the Association for Computational Linguistics, 2023, 11: 1624-1643.
+[22] JI Z, LEE N, FRIESKE R, et al. Survey of hallucination in natural language generation[J]. ACM Computing Surveys, 2023, 55(12): 1-38.
 
 [23] 周志华. 机器学习[M]. 北京: 清华大学出版社, 2016.
 
-[24] ZHANG H, YU Y, JIAO C, et al. Judging LLM-as-a-judge with MT-Bench and Chatbot Arena[C]//Advances in Neural Information Processing Systems 36. 2023: 46595-46623.
+[24] ZHENG L, CHIANG W-L, SHENG Y, et al. Judging LLM-as-a-judge with MT-Bench and Chatbot Arena[C]//Advances in Neural Information Processing Systems 36. 2023: 46595-46623.
 
 [25] WANG X, WEI J, SCHUURMANS D, et al. Self-consistency improves chain of thought reasoning in language models[C]//International Conference on Learning Representations. Kigali: ICLR, 2023.
 
