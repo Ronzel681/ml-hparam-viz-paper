@@ -4,8 +4,16 @@
 
 \usepackage[UTF8]{ctex}
 
-% 把 ≤ ≥ 与几何图形符号归入 CJK 字符类，交由中文字体渲染——
-% 拉丁现代字体与 lmmono 均缺这些字形。
+% 西文与数字统一用 Times New Roman（课程排版要求）；中文仍由 ctex 走宋体。
+% 不加这一行时 fontspec 默认落到 Latin Modern，与要求的字体不符。
+\setmainfont{Times New Roman}
+
+% 代码块里的中文：ctex 默认把 CJK 等宽族指向仿宋（STFangsong），该字体不会嵌入 PDF，
+% 换机器打开会缺字。统一改回宋体（STSong 含 ≤ ≥ × ① □ 等符号）。
+\setCJKmonofont{STSong}
+
+% 把 ≤ ≥、带圈数字与几何图形符号归入 CJK 字符类，交由中文字体渲染——
+% 默认等宽字体 lmmono 缺 ≤ ≥ 字形。
 % （上标数字不走这条路：build.py 会先转成 \textsuperscript。）
 \xeCJKDeclareCharClass{CJK}{"2264 -> "2265}
 \xeCJKDeclareCharClass{CJK}{"2460 -> "2473}
